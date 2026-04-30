@@ -31,47 +31,5 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 
-// GET todos
-app.MapGet("/medicamentos", async (IMedicamentoService service) =>
-{
-    var lista = await service.ObtenerTodos();
-    return Results.Ok(lista);
-});
-
-// GET por ID
-app.MapGet("/medicamentos/{id}", async (int id, IMedicamentoService service) =>
-{
-    var m = await service.ObtenerPorId(id);
-    return m is not null ? Results.Ok(m) : Results.NotFound();
-});
-
-// POST
-app.MapPost("/medicamentos", async (Medicamento m, IMedicamentoService service) =>
-{
-    var nuevo = await service.Crear(m);
-    return Results.Created($"/medicamentos/{nuevo.IdMedicamento}", nuevo);
-});
-
-// DELETE
-app.MapDelete("/medicamentos/{id}", async (int id, IMedicamentoService service) =>
-{
-    var ok = await service.Eliminar(id);
-    return ok
-        ? Results.Ok(new { mensaje = "Medicamento eliminado correctamente" })
-        : Results.NotFound();
-});
-
-
-// GET todos
-app.MapGet("/tratamientos", async (AppDbContext db) =>
-    await db.Tratamientos.ToListAsync());
-
-// POST
-app.MapPost("/tratamientos", async (VeterinariaApi.Entidades.Tratamiento t, AppDbContext db) =>
-{
-    db.Tratamientos.Add(t);
-    await db.SaveChangesAsync();
-    return Results.Created($"/tratamientos/{t.IdTratamiento}", t);
-});
 
 app.Run();

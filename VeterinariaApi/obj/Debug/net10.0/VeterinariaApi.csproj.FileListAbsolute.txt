@@ -316,3 +316,4 @@ C:\Users\Usuario\Desktop\ENTREGA2PROGRAMACION\VeterinariaApi\obj\Debug\net10.0\r
 C:\Users\Usuario\Desktop\ENTREGA2PROGRAMACION\VeterinariaApi\obj\Debug\net10.0\VeterinariaApi.pdb
 C:\Users\Usuario\Desktop\ENTREGA2PROGRAMACION\VeterinariaApi\obj\Debug\net10.0\VeterinariaApi.genruntimeconfig.cache
 C:\Users\Usuario\Desktop\ENTREGA2PROGRAMACION\VeterinariaApi\obj\Debug\net10.0\ref\VeterinariaApi.dll
+C:\Users\Usuario\Desktop\ENTREGA2PROGRAMACION\VeterinariaApi\obj\Debug\net10.0\VeterinariaApi.sourcelink.json
