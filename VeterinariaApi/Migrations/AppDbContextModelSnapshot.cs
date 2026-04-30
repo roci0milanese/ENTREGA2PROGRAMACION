@@ -38,6 +38,9 @@ namespace VeterinariaApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<double>("Precio")
+                        .HasColumnType("float");
+
                     b.Property<int>("Stock")
                         .HasColumnType("int");
 
@@ -88,6 +91,9 @@ namespace VeterinariaApi.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("IdAnimal")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdMedicamento")
                         .HasColumnType("int");
 
                     b.Property<string>("Tratamiento")
