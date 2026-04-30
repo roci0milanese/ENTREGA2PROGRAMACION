@@ -1,5 +1,7 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace VeterinariaApi.Endpoints;
 
@@ -7,7 +9,8 @@ public static class AtencionEndpoints
 {
     public static void MapAtenciones(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/atenciones", async (IMedicamentoService service) =>
+        app.MapGet("/atenciones",
+            async ([FromServices] IAtencionService service) =>
         {
             var lista = await service.ObtenerTodos();
             return Results.Ok(lista);
@@ -16,77 +19,112 @@ public static class AtencionEndpoints
 
     public static void MapAtencionesPorId(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/atenciones/{id}", async (int id, IMedicamentoService service) =>
+        app.MapGet("/atenciones/{id}",
+            async (int id,
+                   [FromServices] IAtencionService service) =>
         {
-            var m = await service.ObtenerPorId(id);
-            return m is not null ? Results.Ok(m) : Results.NotFound();
+            var atencion = await service.ObtenerPorId(id);
+
+            return atencion is not null
+                ? Results.Ok(atencion)
+                : Results.NotFound();
         });
     }
 
     public static void MapCrearAtencion(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/atenciones", async (Medicamento m, IMedicamentoService service) =>
+        app.MapPost("/atenciones",
+            async ([FromBody] Atencion atencion,
+                   [FromServices] IAtencionService service) =>
         {
-            var nuevo = await service.Crear(m);
-            return Results.Created($"/atenciones/{nuevo.IdMedicamento}", nuevo);
+            var nueva = await service.Crear(atencion);
+
+            return Results.Created($"/atenciones/{nueva.IdAtencion}", nueva);
         });
     }
 
     public static void MapEliminarAtencion(this IEndpointRouteBuilder app)
     {
-        app.MapDelete("/atenciones/{id}", async (int id, IMedicamentoService service) =>
+        app.MapDelete("/atenciones/{id}",
+            async (int id,
+                   [FromServices] IAtencionService service) =>
         {
             var ok = await service.Eliminar(id);
+
             return ok
-                ? Results.Ok(new { mensaje = "Atencion eliminada correctamente" })
+                ? Results.Ok(new { mensaje = "Atención eliminada correctamente" })
                 : Results.NotFound();
         });
     }
+
     public static void MapActualizarAtencion(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/atenciones/{id}", async (int id, Medicamento m, IMedicamentoService service) =>
+        app.MapPut("/atenciones/{id}",
+            async (int id,
+                   [FromBody] Atencion atencion,
+                   [FromServices] IAtencionService service) =>
         {
-            var actualizado = await service.Actualizar(id, m);
-            return actualizado is not null
-                ? Results.Ok(actualizado)
+            var actualizada = await service.Actualizar(id, atencion);
+
+            return actualizada is not null
+                ? Results.Ok(actualizada)
                 : Results.NotFound();
         });
     }
+
     public static void MapBuscarAtencionPorNombre(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/atenciones/buscar/{nombre}", async (string nombre, IMedicamentoService service) =>
+        app.MapGet("/atenciones/buscar/{nombre}",
+            async (string nombre,
+                   [FromServices] IAtencionService service) =>
         {
             var lista = await service.BuscarPorNombre(nombre);
+
             return Results.Ok(lista);
         });
     }
-    public static void MapAtencionesPorAnimal(this IEndpointRouteBuilder app)
+
+    public static void MapAtencionesPorAnimales(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/atenciones/animal/{idAnimal}", async (int idAnimal, IMedicamentoService service) =>
+        app.MapGet("/atenciones/animal/{idAnimal}",
+            async (int idAnimal,
+                   [FromServices] IAtencionService service) =>
         {
             var lista = await service.ObtenerAtencionesPorAnimal(idAnimal);
+
             return Results.Ok(lista);
         });
     }
+
     public static void MapAtencionesPorMedicamento(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/atenciones/medicamento/{idMedicamento}", async (int idMedicamento, IMedicamentoService service) =>
+        app.MapGet("/atenciones/medicamento/{idMedicamento}",
+            async (int idMedicamento,
+                   [FromServices] IAtencionService service) =>
         {
             var lista = await service.ObtenerAtencionesPorMedicamento(idMedicamento);
+
             return Results.Ok(lista);
         });
     }
+
     public static void MapEliminarAtencionesPorAnimal(this IEndpointRouteBuilder app)
     {
-        app.MapDelete("/atenciones/animal/{idAnimal}", async (int idAnimal, IMedicamentoService service) =>
+        app.MapDelete("/atenciones/animal/{idAnimal}",
+            async (int idAnimal,
+                   [FromServices] IAtencionService service) =>
         {
             var atenciones = await service.ObtenerAtencionesPorAnimal(idAnimal);
+
             foreach (var atencion in atenciones)
             {
                 await service.Eliminar(atencion.IdAtencion);
             }
-            return Results.Ok(new { mensaje = "Atenciones del animal eliminadas correctamente" });
+
+            return Results.Ok(new
+            {
+                mensaje = "Atenciones del animal eliminadas correctamente"
+            });
         });
     }
-    
 }

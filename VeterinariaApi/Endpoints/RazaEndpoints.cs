@@ -1,63 +1,92 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
+using Microsoft.AspNetCore.Mvc;
 
 namespace VeterinariaApi.Endpoints;
+
 public static class RazaEndpoints
 {
     public static void MapRazas(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/razas", async (IMedicamentoService service) =>
+        app.MapGet("/razas",
+            async ([FromServices] IRazaService service) =>
         {
-            var lista = await service.ObtenerTodos();
-            return Results.Ok(lista);
+            var razas = await service.ObtenerTodos();
+
+            return Results.Ok(razas);
         });
     }
 
     public static void MapRazasPorId(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/razas/{id}", async (int id, IMedicamentoService service) =>
+        app.MapGet("/razas/{id}",
+            async (int id,
+                   [FromServices] IRazaService service) =>
         {
-            var m = await service.ObtenerPorId(id);
-            return m is not null ? Results.Ok(m) : Results.NotFound();
+            var raza = await service.ObtenerPorId(id);
+
+            return raza is not null
+                ? Results.Ok(raza)
+                : Results.NotFound();
         });
     }
 
     public static void MapCrearRaza(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/razas", async (Medicamento m, IMedicamentoService service) =>
+        app.MapPost("/razas",
+            async ([FromBody] Raza raza,
+                   [FromServices] IRazaService service) =>
         {
-            var nuevo = await service.Crear(m);
-            return Results.Created($"/razas/{nuevo.IdMedicamento}", nuevo);
+            var nueva = await service.Crear(raza);
+
+            return Results.Created(
+                $"/razas/{nueva.IdRaza}",
+                nueva
+            );
         });
     }
 
     public static void MapEliminarRaza(this IEndpointRouteBuilder app)
     {
-        app.MapDelete("/razas/{id}", async (int id, IMedicamentoService service) =>
+        app.MapDelete("/razas/{id}",
+            async (int id,
+                   [FromServices] IRazaService service) =>
         {
-            var ok = await service.Eliminar(id);
-            return ok
-                ? Results.Ok(new { mensaje = "Raza eliminada correctamente" })
+            var eliminada = await service.Eliminar(id);
+
+            return eliminada
+                ? Results.Ok(new
+                {
+                    mensaje = "Raza eliminada correctamente"
+                })
                 : Results.NotFound();
         });
     }
-      public static void MapActualizarRaza(this IEndpointRouteBuilder app)
+
+    public static void MapActualizarRaza(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/razas/{id}", async (int id, Medicamento m, IMedicamentoService service) =>
+        app.MapPut("/razas/{id}",
+            async (int id,
+                   [FromBody] Raza raza,
+                   [FromServices] IRazaService service) =>
         {
-            var actualizado = await service.Actualizar(id, m);
-            return actualizado is not null
-                ? Results.Ok(actualizado)
+            var actualizada = await service.Actualizar(id, raza);
+
+            return actualizada is not null
+                ? Results.Ok(actualizada)
                 : Results.NotFound();
         });
     }
+
     public static void MapBuscarRazaPorNombre(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/razas/buscar/{nombre}", async (string nombre, IMedicamentoService service) =>
+        app.MapGet("/razas/buscar/{nombre}",
+            async (string nombre,
+                   [FromServices] IRazaService service) =>
         {
-            var lista = await service.BuscarPorNombre(nombre);
-            return Results.Ok(lista);
+            var razas = await service.BuscarPorNombre(nombre);
+
+            return Results.Ok(razas);
         });
     }
 }
-  

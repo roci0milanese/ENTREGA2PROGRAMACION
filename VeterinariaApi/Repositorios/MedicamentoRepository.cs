@@ -29,7 +29,39 @@ public class MedicamentoRepository : IMedicamentoRepository
         await _db.SaveChangesAsync();
         return m;
     }
+    public async Task<Medicamento?> Actualizar(int id, Medicamento m)
+    {
+        var existente = await _db.Medicamentos.FindAsync(id);
+        if (existente == null) return null;
 
+        existente.Nombre = m.Nombre;
+        existente.Descripcion = m.Descripcion;
+        existente.Precio = m.Precio;
+
+        await _db.SaveChangesAsync();
+        return existente;
+    }
+    public async Task<IEnumerable<Medicamento>> BuscarPorNombre(string nombre)
+    {
+        return await _db.Medicamentos
+            .Where(m => m.Nombre.Contains(nombre))
+            .ToListAsync();
+    }
+    public async Task<IEnumerable<Atencion>> ObtenerAtencionesPorAnimal(int idAnimal)
+    {
+        return await _db.Atenciones
+            .Where(a => a.IdAnimal == idAnimal)
+            .ToListAsync();
+    }
+    public async Task<IEnumerable<Atencion>> ObtenerAtencionesPorMedicamento(int idMedicamento)
+    {
+        return await _db.Atenciones
+            .Where(a => a.IdMedicamento == idMedicamento)
+            .ToListAsync();
+    }
+
+  
+  
     public async Task<bool> Eliminar(int id)
     {
         var m = await _db.Medicamentos.FindAsync(id);

@@ -30,6 +30,64 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.MapTratamientosEndpoints();
+
+// Razas
+app.MapRazas();
+app.MapRazasPorId();
+app.MapCrearRaza();
+app.MapEliminarRaza();
+app.MapActualizarRaza();
+app.MapBuscarRazaPorNombre();
+
+// TipoAnimal
+app.MapTipoAnimales();
+app.MapTipoAnimalesPorId();
+app.MapCrearTipoAnimal();
+app.MapEliminarTipoAnimal();
+app.MapActualizarTipoAnimal();
+app.MapBuscarTipoAnimalPorNombre();
+app.MapAnimalesPorTipoAnimal();
+
+// Animales
+app.MapAnimales();
+app.MapAnimalesPorId();
+app.MapCrearAnimal();
+app.MapEliminarAnimal();
+app.MapActualizarAnimal();
+app.MapBuscarAnimalPorNombre();
+
+
+// Dueños
+app.MapDuenos();
+app.MapDuenosPorId();
+app.MapCrearDueno();
+app.MapEliminarDueno();
+app.MapActualizarDueno();
+app.MapBuscarDuenoPorNombre();
+app.MapAnimalesPorDueno();
+app.MapAtencionesPorDueno();
+
+// Medicamentos
+app.MapMedicamentos();
+app.MapMedicamentosPorId();
+app.MapCrearMedicamento();
+app.MapEliminarMedicamento();
+app.MapActualizarMedicamento();
+app.MapBuscarMedicamentoPorNombre();
+app.MapAtencionesMedicamentoPorAnimal();
+
+
+
+// Atenciones
+app.MapAtenciones();
+app.MapAtencionesPorId();
+app.MapCrearAtencion();
+app.MapEliminarAtencion();
+app.MapActualizarAtencion();
+app.MapBuscarAtencionPorNombre();
+app.MapEliminarAtencionesPorAnimal();
+app.MapAtencionesPorAnimales();
 
 
 app.Run();
