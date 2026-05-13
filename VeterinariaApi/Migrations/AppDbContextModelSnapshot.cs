@@ -63,6 +63,9 @@ namespace VeterinariaApi.Migrations
                     b.Property<int>("IdDueno")
                         .HasColumnType("int");
 
+                    b.Property<int>("IdRaza")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdTipoAnimal")
                         .HasColumnType("int");
 
@@ -71,6 +74,12 @@ namespace VeterinariaApi.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdAnimal");
+
+                    b.HasIndex("IdDueno");
+
+                    b.HasIndex("IdRaza");
+
+                    b.HasIndex("IdTipoAnimal");
 
                     b.ToTable("Animales");
                 });
@@ -101,6 +110,10 @@ namespace VeterinariaApi.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdAtencion");
+
+                    b.HasIndex("IdAnimal");
+
+                    b.HasIndex("IdMedicamento");
 
                     b.ToTable("Atenciones");
                 });
@@ -147,6 +160,8 @@ namespace VeterinariaApi.Migrations
 
                     b.HasKey("IdRaza");
 
+                    b.HasIndex("IdTipoAnimal");
+
                     b.ToTable("Razas");
                 });
 
@@ -190,7 +205,87 @@ namespace VeterinariaApi.Migrations
 
                     b.HasKey("IdTratamiento");
 
+                    b.HasIndex("IdAnimal");
+
+                    b.HasIndex("IdMedicamento");
+
                     b.ToTable("Tratamientos");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Animal", b =>
+                {
+                    b.HasOne("VeterinariaApi.Entidades.Dueno", "Dueno")
+                        .WithMany()
+                        .HasForeignKey("IdDueno")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinariaApi.Entidades.Raza", "Raza")
+                        .WithMany()
+                        .HasForeignKey("IdRaza")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("VeterinariaApi.Entidades.TipoAnimal", "TipoAnimal")
+                        .WithMany()
+                        .HasForeignKey("IdTipoAnimal")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Dueno");
+
+                    b.Navigation("Raza");
+
+                    b.Navigation("TipoAnimal");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Atencion", b =>
+                {
+                    b.HasOne("VeterinariaApi.Entidades.Animal", "Animal")
+                        .WithMany()
+                        .HasForeignKey("IdAnimal")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Medicamento", "Medicamento")
+                        .WithMany()
+                        .HasForeignKey("IdMedicamento")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Animal");
+
+                    b.Navigation("Medicamento");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Raza", b =>
+                {
+                    b.HasOne("VeterinariaApi.Entidades.TipoAnimal", "TipoAnimal")
+                        .WithMany()
+                        .HasForeignKey("IdTipoAnimal")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("TipoAnimal");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Tratamiento", b =>
+                {
+                    b.HasOne("VeterinariaApi.Entidades.Animal", "Animal")
+                        .WithMany()
+                        .HasForeignKey("IdAnimal")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Medicamento", "Medicamento")
+                        .WithMany()
+                        .HasForeignKey("IdMedicamento")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Animal");
+
+                    b.Navigation("Medicamento");
                 });
 #pragma warning restore 612, 618
         }

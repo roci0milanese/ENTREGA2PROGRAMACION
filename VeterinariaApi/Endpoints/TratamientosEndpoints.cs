@@ -1,65 +1,84 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
+using VeterinariaApi.Logica.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VeterinariaApi.Endpoints;
 
 public static class TratamientosEndpoints
 {
-    public static void MapTratamientosEndpoints(this WebApplication app)
+    public static void MapTratamientosEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/tratamientos",
-            async ([FromServices] IMedicamentoService medicamentoService) =>
+            async ([FromServices] ITratamientoService service) =>
         {
-            var medicamentos = await medicamentoService.ObtenerTodos();
+            var lista = await service.ObtenerTodos();
 
-            return Results.Ok(medicamentos);
+            return Results.Ok(lista);
         });
 
         app.MapGet("/tratamientos/{id}",
             async (int id,
-                   [FromServices] IMedicamentoService medicamentoService) =>
+                   [FromServices] ITratamientoService service) =>
         {
-            var medicamento = await medicamentoService.ObtenerPorId(id);
+            var tratamiento = await service.ObtenerPorId(id);
 
-            return medicamento is not null
-                ? Results.Ok(medicamento)
+            return tratamiento is not null
+                ? Results.Ok(tratamiento)
                 : Results.NotFound();
         });
 
         app.MapPost("/tratamientos",
-            async ([FromBody] Medicamento medicamento,
-                   [FromServices] IMedicamentoService medicamentoService) =>
+            async ([FromBody] CrearTratamientoDto dto,
+                   [FromServices] ITratamientoService service) =>
         {
-            var nuevoMedicamento = await medicamentoService.Crear(medicamento);
+            var tratamiento = new Tratamiento
+            {
+                Descripcion = dto.Descripcion,
+                IdAnimal = dto.IdAnimal,
+                IdMedicamento = dto.IdMedicamento,
+                Fecha = dto.Fecha
+            };
+
+            var nuevo = await service.Crear(tratamiento);
 
             return Results.Created(
-                $"/tratamientos/{nuevoMedicamento.IdMedicamento}",
-                nuevoMedicamento
+                $"/tratamientos/{nuevo.IdTratamiento}",
+                nuevo
             );
         });
 
         app.MapPut("/tratamientos/{id}",
             async (int id,
-                   [FromBody] Medicamento medicamento,
-                   [FromServices] IMedicamentoService medicamentoService) =>
+                   [FromBody] ActualizarTratamientoDto dto,
+                   [FromServices] ITratamientoService service) =>
         {
-            var medicamentoActualizado =
-                await medicamentoService.Actualizar(id, medicamento);
+            var tratamiento = new Tratamiento
+            {
+                Descripcion = dto.Descripcion,
+                IdAnimal = dto.IdAnimal,
+                IdMedicamento = dto.IdMedicamento,
+                Fecha = dto.Fecha
+            };
 
-            return medicamentoActualizado is not null
-                ? Results.Ok(medicamentoActualizado)
+            var actualizado = await service.Actualizar(id, tratamiento);
+
+            return actualizado is not null
+                ? Results.Ok(actualizado)
                 : Results.NotFound();
         });
 
         app.MapDelete("/tratamientos/{id}",
             async (int id,
-                   [FromServices] IMedicamentoService medicamentoService) =>
+                   [FromServices] ITratamientoService service) =>
         {
-            var eliminado = await medicamentoService.Eliminar(id);
+            var eliminado = await service.Eliminar(id);
 
             return eliminado
-                ? Results.NoContent()
+                ? Results.Ok(new
+                {
+                    mensaje = "Tratamiento eliminado correctamente"
+                })
                 : Results.NotFound();
         });
     }

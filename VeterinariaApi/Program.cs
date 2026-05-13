@@ -3,25 +3,39 @@ using Microsoft.EntityFrameworkCore;
 using VeterinariaApi.Datos;
 using VeterinariaApi.Repositorios;
 using VeterinariaApi.Logica;
-using VeterinariaApi.Entidades;
 using VeterinariaApi.Endpoints;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Base de datos
 builder.Services.AddDbContext<AppDbContext>(opt =>
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    opt.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Inyección de dependencias
+// =========================
+// Repositorios
+// =========================
+
 builder.Services.AddScoped<IMedicamentoRepository, MedicamentoRepository>();
+builder.Services.AddScoped<ITratamientoRepository, TratamientoRepository>();
+
+// =========================
+// Servicios
+// =========================
+
 builder.Services.AddScoped<IMedicamentoService, MedicamentoService>();
+builder.Services.AddScoped<ITratamientoService, TratamientoService>();
 
 // OpenAPI
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// =========================
 // Documentación
+// =========================
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -30,9 +44,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// =========================
+// Tratamientos
+// =========================
+
 app.MapTratamientosEndpoints();
 
+// =========================
 // Razas
+// =========================
+
 app.MapRazas();
 app.MapRazasPorId();
 app.MapCrearRaza();
@@ -40,7 +61,10 @@ app.MapEliminarRaza();
 app.MapActualizarRaza();
 app.MapBuscarRazaPorNombre();
 
+// =========================
 // TipoAnimal
+// =========================
+
 app.MapTipoAnimales();
 app.MapTipoAnimalesPorId();
 app.MapCrearTipoAnimal();
@@ -49,16 +73,22 @@ app.MapActualizarTipoAnimal();
 app.MapBuscarTipoAnimalPorNombre();
 app.MapAnimalesPorTipoAnimal();
 
+// =========================
 // Animales
+// =========================
+
 app.MapAnimales();
 app.MapAnimalesPorId();
 app.MapCrearAnimal();
 app.MapEliminarAnimal();
 app.MapActualizarAnimal();
 app.MapBuscarAnimalPorNombre();
+app.MapAtencionesPorAnimal();
 
-
+// =========================
 // Dueños
+// =========================
+
 app.MapDuenos();
 app.MapDuenosPorId();
 app.MapCrearDueno();
@@ -68,7 +98,10 @@ app.MapBuscarDuenoPorNombre();
 app.MapAnimalesPorDueno();
 app.MapAtencionesPorDueno();
 
+// =========================
 // Medicamentos
+// =========================
+
 app.MapMedicamentos();
 app.MapMedicamentosPorId();
 app.MapCrearMedicamento();
@@ -76,10 +109,12 @@ app.MapEliminarMedicamento();
 app.MapActualizarMedicamento();
 app.MapBuscarMedicamentoPorNombre();
 app.MapAtencionesMedicamentoPorAnimal();
+app.MapAtencionesMedicamento();
 
-
-
+// =========================
 // Atenciones
+// =========================
+
 app.MapAtenciones();
 app.MapAtencionesPorId();
 app.MapCrearAtencion();
@@ -88,6 +123,5 @@ app.MapActualizarAtencion();
 app.MapBuscarAtencionPorNombre();
 app.MapEliminarAtencionesPorAnimal();
 app.MapAtencionesPorAnimales();
-
 
 app.Run();

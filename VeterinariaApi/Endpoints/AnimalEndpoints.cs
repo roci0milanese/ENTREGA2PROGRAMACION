@@ -1,6 +1,7 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
 using Microsoft.AspNetCore.Mvc;
+using VeterinariaApi.Logica.DTOs;
 
 namespace VeterinariaApi.Endpoints;
 
@@ -29,19 +30,28 @@ public static class AnimalEndpoints
                 : Results.NotFound();
         });
     }
-
     public static void MapCrearAnimal(this IEndpointRouteBuilder app)
+{
+    app.MapPost("/animales",
+        async ([FromBody] CrearAnimalDto dto,
+               [FromServices] IAnimalService service) =>
     {
-        app.MapPost("/animales",
-            async ([FromBody] Animal animal,
-                   [FromServices] IAnimalService service) =>
+        var animal = new Animal
         {
-            var nuevo = await service.Crear(animal);
+            Nombre = dto.Nombre,
+            Edad = dto.Edad,
+            IdRaza = dto.IdRaza,
+            IdDueno = dto.IdDueno,
+            IdTipoAnimal = dto.IdTipoAnimal
+        };
 
-            return Results.Created($"/animales/{nuevo.IdAnimal}", nuevo);
-        });
-    }
+        var nuevo = await service.Crear(animal);
 
+        return Results.Created($"/animales/{nuevo.IdAnimal}", nuevo);
+    });
+}
+
+  
     public static void MapEliminarAnimal(this IEndpointRouteBuilder app)
     {
         app.MapDelete("/animales/{id}",
@@ -56,21 +66,29 @@ public static class AnimalEndpoints
         });
     }
 
-    public static void MapActualizarAnimal(this IEndpointRouteBuilder app)
+   public static void MapActualizarAnimal(this IEndpointRouteBuilder app)
+{
+    app.MapPut("/animales/{id}",
+        async (int id,
+               [FromBody] ActualizarAnimalDto dto,
+               [FromServices] IAnimalService service) =>
     {
-        app.MapPut("/animales/{id}",
-            async (int id,
-                   [FromBody] Animal animal,
-                   [FromServices] IAnimalService service) =>
+        var animal = new Animal
         {
-            var actualizado = await service.Actualizar(id, animal);
+            Nombre = dto.Nombre,
+            Edad = dto.Edad,
+            IdRaza = dto.IdRaza,
+            IdDueno = dto.IdDueno,
+            IdTipoAnimal = dto.IdTipoAnimal
+        };
 
-            return actualizado is not null
-                ? Results.Ok(actualizado)
-                : Results.NotFound();
-        });
-    }
+        var actualizado = await service.Actualizar(id, animal);
 
+        return actualizado is not null
+            ? Results.Ok(actualizado)
+            : Results.NotFound();
+    });
+}
     public static void MapBuscarAnimalPorNombre(this IEndpointRouteBuilder app)
     {
         app.MapGet("/animales/buscar/{nombre}",

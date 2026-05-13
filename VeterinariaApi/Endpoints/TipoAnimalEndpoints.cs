@@ -1,7 +1,7 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
 using Microsoft.AspNetCore.Mvc;
-
+using VeterinariaApi.Logica.DTOs;
 namespace VeterinariaApi.Endpoints;
 
 public static class TipoAnimalEndpoints
@@ -31,20 +31,25 @@ public static class TipoAnimalEndpoints
         });
     }
 
-    public static void MapCrearTipoAnimal(this IEndpointRouteBuilder app)
+   public static void MapCrearTipoAnimal(this IEndpointRouteBuilder app)
+{
+    app.MapPost("/tipoanimales",
+        async ([FromBody] CrearTipoAnimalDto dto,
+               [FromServices] ITipoAnimalService service) =>
     {
-        app.MapPost("/tipoanimales",
-            async ([FromBody] TipoAnimal tipoAnimal,
-                   [FromServices] ITipoAnimalService service) =>
+        var tipoAnimal = new TipoAnimal
         {
-            var nuevo = await service.Crear(tipoAnimal);
+            Descripcion = dto.Descripcion
+        };
 
-            return Results.Created(
-                $"/tipoanimales/{nuevo.IdTipoAnimal}",
-                nuevo
-            );
-        });
-    }
+        var nuevo = await service.Crear(tipoAnimal);
+
+        return Results.Created(
+            $"/tipoanimales/{nuevo.IdTipoAnimal}",
+            nuevo
+        );
+    });
+}
 
     public static void MapEliminarTipoAnimal(this IEndpointRouteBuilder app)
     {
@@ -64,19 +69,24 @@ public static class TipoAnimalEndpoints
     }
 
     public static void MapActualizarTipoAnimal(this IEndpointRouteBuilder app)
+{
+    app.MapPut("/tipoanimales/{id}",
+        async (int id,
+               [FromBody] ActualizarTipoAnimalDto dto,
+               [FromServices] ITipoAnimalService service) =>
     {
-        app.MapPut("/tipoanimales/{id}",
-            async (int id,
-                   [FromBody] TipoAnimal tipoAnimal,
-                   [FromServices] ITipoAnimalService service) =>
+        var tipoAnimal = new TipoAnimal
         {
-            var actualizado = await service.Actualizar(id, tipoAnimal);
+            Descripcion = dto.Descripcion
+        };
 
-            return actualizado is not null
-                ? Results.Ok(actualizado)
-                : Results.NotFound();
-        });
-    }
+        var actualizado = await service.Actualizar(id, tipoAnimal);
+
+        return actualizado is not null
+            ? Results.Ok(actualizado)
+            : Results.NotFound();
+    });
+}
 
     public static void MapBuscarTipoAnimalPorNombre(this IEndpointRouteBuilder app)
     {

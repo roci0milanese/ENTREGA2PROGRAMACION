@@ -1,7 +1,7 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
 using Microsoft.AspNetCore.Mvc;
-
+using VeterinariaApi.Logica.DTOs;
 
 namespace VeterinariaApi.Endpoints;
 
@@ -30,18 +30,28 @@ public static class AtencionEndpoints
                 : Results.NotFound();
         });
     }
-
     public static void MapCrearAtencion(this IEndpointRouteBuilder app)
+{
+    app.MapPost("/atenciones",
+        async ([FromBody] CrearAtencionDto dto,
+               [FromServices] IAtencionService service) =>
     {
-        app.MapPost("/atenciones",
-            async ([FromBody] Atencion atencion,
-                   [FromServices] IAtencionService service) =>
+        var atencion = new Atencion
         {
-            var nueva = await service.Crear(atencion);
+            IdMedicamento = dto.IdMedicamento,
+            IdAnimal = dto.IdAnimal,
+            Fecha = dto.Fecha,
+            Diagnostico = dto.Diagnostico,
+            Tratamiento = dto.Tratamiento
+        };
 
-            return Results.Created($"/atenciones/{nueva.IdAtencion}", nueva);
-        });
-    }
+        var nueva = await service.Crear(atencion);
+
+        return Results.Created($"/atenciones/{nueva.IdAtencion}", nueva);
+    });
+}
+
+   
 
     public static void MapEliminarAtencion(this IEndpointRouteBuilder app)
     {
@@ -58,20 +68,28 @@ public static class AtencionEndpoints
     }
 
     public static void MapActualizarAtencion(this IEndpointRouteBuilder app)
+{
+    app.MapPut("/atenciones/{id}",
+        async (int id,
+               [FromBody] ActualizarAtencionDto dto,
+               [FromServices] IAtencionService service) =>
     {
-        app.MapPut("/atenciones/{id}",
-            async (int id,
-                   [FromBody] Atencion atencion,
-                   [FromServices] IAtencionService service) =>
+        var atencion = new Atencion
         {
-            var actualizada = await service.Actualizar(id, atencion);
+            IdMedicamento = dto.IdMedicamento,
+            IdAnimal = dto.IdAnimal,
+            Fecha = dto.Fecha,
+            Diagnostico = dto.Diagnostico,
+            Tratamiento = dto.Tratamiento
+        };
 
-            return actualizada is not null
-                ? Results.Ok(actualizada)
-                : Results.NotFound();
-        });
-    }
+        var actualizada = await service.Actualizar(id, atencion);
 
+        return actualizada is not null
+            ? Results.Ok(actualizada)
+            : Results.NotFound();
+    });
+}
     public static void MapBuscarAtencionPorNombre(this IEndpointRouteBuilder app)
     {
         app.MapGet("/atenciones/buscar/{nombre}",
@@ -96,9 +114,9 @@ public static class AtencionEndpoints
         });
     }
 
-    public static void MapAtencionesPorMedicamento(this IEndpointRouteBuilder app)
+    public static void MapAtencionesMedicamento(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/atenciones/medicamento/{idMedicamento}",
+        app.MapGet("/medicamentos/atenciones/medicamento/{idMedicamento}",
             async (int idMedicamento,
                    [FromServices] IAtencionService service) =>
         {

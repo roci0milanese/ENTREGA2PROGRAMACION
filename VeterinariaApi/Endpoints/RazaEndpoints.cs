@@ -1,4 +1,5 @@
 using VeterinariaApi.Logica;
+using VeterinariaApi.Logica.DTOs;
 using VeterinariaApi.Entidades;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,22 +31,28 @@ public static class RazaEndpoints
                 : Results.NotFound();
         });
     }
-
     public static void MapCrearRaza(this IEndpointRouteBuilder app)
+{
+    app.MapPost("/razas",
+        async ([FromBody] CrearRazaDto dto,
+               [FromServices] IRazaService service) =>
     {
-        app.MapPost("/razas",
-            async ([FromBody] Raza raza,
-                   [FromServices] IRazaService service) =>
+        var raza = new Raza
         {
-            var nueva = await service.Crear(raza);
+            Nombre = dto.Nombre,
+            IdTipoAnimal = dto.IdTipoAnimal
+        };
 
-            return Results.Created(
-                $"/razas/{nueva.IdRaza}",
-                nueva
-            );
-        });
-    }
+        var nueva = await service.Crear(raza);
 
+        return Results.Created(
+            $"/razas/{nueva.IdRaza}",
+            nueva
+        );
+    });
+}
+
+  
     public static void MapEliminarRaza(this IEndpointRouteBuilder app)
     {
         app.MapDelete("/razas/{id}",
@@ -64,19 +71,25 @@ public static class RazaEndpoints
     }
 
     public static void MapActualizarRaza(this IEndpointRouteBuilder app)
+{
+    app.MapPut("/razas/{id}",
+        async (int id,
+               [FromBody] ActualizarRazaDto dto,
+               [FromServices] IRazaService service) =>
     {
-        app.MapPut("/razas/{id}",
-            async (int id,
-                   [FromBody] Raza raza,
-                   [FromServices] IRazaService service) =>
+        var raza = new Raza
         {
-            var actualizada = await service.Actualizar(id, raza);
+            Nombre = dto.Nombre,
+            IdTipoAnimal = dto.IdTipoAnimal
+        };
 
-            return actualizada is not null
-                ? Results.Ok(actualizada)
-                : Results.NotFound();
-        });
-    }
+        var actualizada = await service.Actualizar(id, raza);
+
+        return actualizada is not null
+            ? Results.Ok(actualizada)
+            : Results.NotFound();
+    });
+}
 
     public static void MapBuscarRazaPorNombre(this IEndpointRouteBuilder app)
     {

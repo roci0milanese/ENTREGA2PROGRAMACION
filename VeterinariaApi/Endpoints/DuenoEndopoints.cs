@@ -1,6 +1,7 @@
 using VeterinariaApi.Logica;
 using VeterinariaApi.Entidades;
 using Microsoft.AspNetCore.Mvc;
+using VeterinariaApi.Logica.DTOs;   
 
 namespace VeterinariaApi.Endpoints;
 
@@ -29,18 +30,26 @@ public static class DuenoEndpoints
                 : Results.NotFound();
         });
     }
-
     public static void MapCrearDueno(this IEndpointRouteBuilder app)
+{
+    app.MapPost("/duenos",
+        async ([FromBody] CrearDuenoDto dto,
+               [FromServices] IDuenoService service) =>
     {
-        app.MapPost("/duenos",
-            async ([FromBody] Dueno d,
-                   [FromServices] IDuenoService service) =>
+        var dueno = new Dueno
         {
-            var nuevo = await service.Crear(d);
+            Nombre = dto.Nombre,
+            Apellido = dto.Apellido,
+            Telefono = dto.Telefono
+        };
 
-            return Results.Created($"/duenos/{nuevo.IdDueno}", nuevo);
-        });
-    }
+        var nuevo = await service.Crear(dueno);
+
+        return Results.Created($"/duenos/{nuevo.IdDueno}", nuevo);
+    });
+}
+
+
 
     public static void MapEliminarDueno(this IEndpointRouteBuilder app)
     {
@@ -55,21 +64,29 @@ public static class DuenoEndpoints
                 : Results.NotFound();
         });
     }
-
     public static void MapActualizarDueno(this IEndpointRouteBuilder app)
+{
+    app.MapPut("/duenos/{id}",
+        async (int id,
+               [FromBody] ActualizarDuenoDto dto,
+               [FromServices] IDuenoService service) =>
     {
-        app.MapPut("/duenos/{id}",
-            async (int id,
-                   [FromBody] Dueno d,
-                   [FromServices] IDuenoService service) =>
+        var dueno = new Dueno
         {
-            var actualizado = await service.Actualizar(id, d);
+            Nombre = dto.Nombre,
+            Apellido = dto.Apellido,
+            Telefono = dto.Telefono
+        };
 
-            return actualizado is not null
-                ? Results.Ok(actualizado)
-                : Results.NotFound();
-        });
-    }
+        var actualizado = await service.Actualizar(id, dueno);
+
+        return actualizado is not null
+            ? Results.Ok(actualizado)
+            : Results.NotFound();
+    });
+}
+
+   
 
     public static void MapAnimalesPorDueno(this IEndpointRouteBuilder app)
     {

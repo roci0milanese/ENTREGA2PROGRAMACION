@@ -47,20 +47,22 @@ public class MedicamentoRepository : IMedicamentoRepository
             .Where(m => m.Nombre.Contains(nombre))
             .ToListAsync();
     }
+
     public async Task<IEnumerable<Atencion>> ObtenerAtencionesPorAnimal(int idAnimal)
     {
         return await _db.Atenciones
-            .Where(a => a.IdAnimal == idAnimal)
+            .Include(a => a.Medicamento)
+            .Where(a => a.Animal.IdAnimal == idAnimal)
             .ToListAsync();
     }
-    public async Task<IEnumerable<Atencion>> ObtenerAtencionesPorMedicamento(int idMedicamento)
-    {
-        return await _db.Atenciones
-            .Where(a => a.IdMedicamento == idMedicamento)
-            .ToListAsync();
-    }
-
   
+    public async Task<IEnumerable<Atencion>> ObtenerAtencionesPorMedicamento(int idMedicamento)
+        {
+            return await _db.Atenciones
+                .Include(a => a.Animal)
+                .Where(a => a.Medicamento.IdMedicamento == idMedicamento)
+                .ToListAsync();
+        }
   
     public async Task<bool> Eliminar(int id)
     {
