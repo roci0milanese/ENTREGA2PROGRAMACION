@@ -16,4 +16,6 @@ public class Raza
 
     [ForeignKey(nameof(IdTipoAnimal))]
     public TipoAnimal TipoAnimal { get; set; } = null!;
+    public ICollection<Animal> Animales { get; set; } = new List<Animal>();
+    public string Descripcion { get; set; } = string.Empty;
 }

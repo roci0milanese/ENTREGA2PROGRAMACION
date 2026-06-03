@@ -33,23 +33,25 @@ public static class RazaEndpoints
     }
     public static void MapCrearRaza(this IEndpointRouteBuilder app)
 {
-    app.MapPost("/razas",
-        async ([FromBody] CrearRazaDto dto,
-               [FromServices] IRazaService service) =>
-    {
-        var raza = new Raza
+        app.MapPost("/razas",
+            async ([FromBody] CrearRazaDto dto,
+                   [FromServices] IRazaService service) =>
         {
-            Nombre = dto.Nombre,
-            IdTipoAnimal = dto.IdTipoAnimal
-        };
+            var raza = new Raza
+            {
+                Nombre = dto.Nombre,
+                IdTipoAnimal = dto.IdTipoAnimal
+            };
 
-        var nueva = await service.Crear(raza);
+            var nueva = await service.Crear(raza);
 
-        return Results.Created(
-            $"/razas/{nueva.IdRaza}",
-            nueva
-        );
-    });
+            return Results.Created(
+                $"/razas/{nueva.IdRaza}",
+                nueva
+            );
+        });
+        
+  
 }
 
   

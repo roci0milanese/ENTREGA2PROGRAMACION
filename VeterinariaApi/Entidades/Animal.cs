@@ -24,11 +24,12 @@ public class Animal
 
     [ForeignKey(nameof(IdDueno))]
     public Dueno Dueno { get; set; } = null!;
-  
+
+    // FK Raza
     public int IdRaza { get; set; }
 
     [ForeignKey(nameof(IdRaza))]
     public Raza Raza { get; set; } = null!;
 
+    public ICollection<Atencion> Atenciones { get; set; } = new List<Atencion>();
 }
-

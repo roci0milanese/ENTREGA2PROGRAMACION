@@ -73,6 +73,12 @@ namespace VeterinariaApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("RazaIdRaza")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TipoAnimalIdTipoAnimal")
+                        .HasColumnType("int");
+
                     b.HasKey("IdAnimal");
 
                     b.HasIndex("IdDueno");
@@ -80,6 +86,10 @@ namespace VeterinariaApi.Migrations
                     b.HasIndex("IdRaza");
 
                     b.HasIndex("IdTipoAnimal");
+
+                    b.HasIndex("RazaIdRaza");
+
+                    b.HasIndex("TipoAnimalIdTipoAnimal");
 
                     b.ToTable("Animales");
                 });
@@ -140,7 +150,7 @@ namespace VeterinariaApi.Migrations
 
                     b.HasKey("IdDueno");
 
-                    b.ToTable("Dueños");
+                    b.ToTable("Duenos");
                 });
 
             modelBuilder.Entity("VeterinariaApi.Entidades.Raza", b =>
@@ -150,6 +160,10 @@ namespace VeterinariaApi.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRaza"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("IdTipoAnimal")
                         .HasColumnType("int");
@@ -174,6 +188,10 @@ namespace VeterinariaApi.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTipoAnimal"));
 
                     b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -215,7 +233,7 @@ namespace VeterinariaApi.Migrations
             modelBuilder.Entity("VeterinariaApi.Entidades.Animal", b =>
                 {
                     b.HasOne("VeterinariaApi.Entidades.Dueno", "Dueno")
-                        .WithMany()
+                        .WithMany("Animales")
                         .HasForeignKey("IdDueno")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -232,6 +250,14 @@ namespace VeterinariaApi.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("VeterinariaApi.Entidades.Raza", null)
+                        .WithMany("Animales")
+                        .HasForeignKey("RazaIdRaza");
+
+                    b.HasOne("VeterinariaApi.Entidades.TipoAnimal", null)
+                        .WithMany("Animales")
+                        .HasForeignKey("TipoAnimalIdTipoAnimal");
+
                     b.Navigation("Dueno");
 
                     b.Navigation("Raza");
@@ -242,7 +268,7 @@ namespace VeterinariaApi.Migrations
             modelBuilder.Entity("VeterinariaApi.Entidades.Atencion", b =>
                 {
                     b.HasOne("VeterinariaApi.Entidades.Animal", "Animal")
-                        .WithMany()
+                        .WithMany("Atenciones")
                         .HasForeignKey("IdAnimal")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -286,6 +312,26 @@ namespace VeterinariaApi.Migrations
                     b.Navigation("Animal");
 
                     b.Navigation("Medicamento");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Animal", b =>
+                {
+                    b.Navigation("Atenciones");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Dueno", b =>
+                {
+                    b.Navigation("Animales");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.Raza", b =>
+                {
+                    b.Navigation("Animales");
+                });
+
+            modelBuilder.Entity("VeterinariaApi.Entidades.TipoAnimal", b =>
+                {
+                    b.Navigation("Animales");
                 });
 #pragma warning restore 612, 618
         }

@@ -19,6 +19,13 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 
 builder.Services.AddScoped<IMedicamentoRepository, MedicamentoRepository>();
 builder.Services.AddScoped<ITratamientoRepository, TratamientoRepository>();
+builder.Services.AddScoped<IAnimalRepository, AnimalRepository>();
+builder.Services.AddScoped<IDuenoRepository, DuenoRepository>();
+builder.Services.AddScoped<IRazaRepository, RazaRepository>();
+builder.Services.AddScoped<ITipoAnimalRepository, TipoAnimalRepository>();
+builder.Services.AddScoped<IAtencionRepository, AtencionRepository>();
+
+
 
 // =========================
 // Servicios
@@ -26,6 +33,12 @@ builder.Services.AddScoped<ITratamientoRepository, TratamientoRepository>();
 
 builder.Services.AddScoped<IMedicamentoService, MedicamentoService>();
 builder.Services.AddScoped<ITratamientoService, TratamientoService>();
+builder.Services.AddScoped<IAnimalService, AnimalService>();
+builder.Services.AddScoped<IDuenoService, DuenoService>();
+builder.Services.AddScoped<IRazaService, RazaService>();
+builder.Services.AddScoped<ITipoAnimalService, TipoAnimalService>();
+builder.Services.AddScoped<IAtencionService, AtencionService>();
+builder.Services.AddScoped<IAnimalService, AnimalService>();
 
 // OpenAPI
 builder.Services.AddOpenApi();

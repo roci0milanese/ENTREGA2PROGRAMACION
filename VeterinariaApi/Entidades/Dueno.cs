@@ -10,4 +10,5 @@ public class Dueno
     public string Nombre { get; set; } = string.Empty;
     public string Apellido { get; set; } = string.Empty;
     public string Telefono { get; set; } = string.Empty;
+    public ICollection<Animal> Animales { get; set; } = new List<Animal>();
 }
